@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ah ah ah, you didn't say the magic word!</title>
+<style>
+  /* Classic Mac OS (System 7) desktop, pure CSS. Swap the whole thing for a
+     screenshot by putting resources/desktop.png in place and adding class "shot" to <body>. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #fff;
+    color: #000;
+    font: 12px/1.2 Chicago, Charcoal, Geneva, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    cursor: default;
+  }
+  body.shot { background: #fff url("resources/desktop.png") center / cover no-repeat; image-rendering: pixelated; }
+  body.shot .fake { display: none; }
+
+  /* Menu bar */
+  #menubar {
+    position: fixed; top: 0; left: 0; right: 0; height: 20px; z-index: 50;
+    background: #fff; border-bottom: 2px solid #000;
+    display: flex; align-items: center; gap: 22px; padding: 0 14px; font-weight: bold;
+  }
+  #menubar svg { width: 14px; height: 14px; }
+  #menubar .r { margin-left: auto; display: flex; gap: 12px; align-items: center; font-weight: normal; }
+  #menubar .r b { width: 14px; height: 14px; border: 2px solid #000; border-radius: 3px; display: inline-block; }
+
+  /* Windows */
+  .win {
+    position: absolute; background: #fff; border: 1px solid #000;
+    box-shadow: 2px 2px 0 #000;
+  }
+  .win .tb {
+    height: 19px; border-bottom: 1px solid #000; position: relative; text-align: center;
+    background: repeating-linear-gradient(#fff 0 1px, #fff 1px 2px, #000 2px 3px, #fff 3px 4px);
+    background: repeating-linear-gradient(to bottom, #000 0 1px, #fff 1px 3px);
+    background-size: 100% 11px; background-repeat: no-repeat; background-position: 0 4px;
+  }
+  .win .tb span { background: #fff; padding: 0 10px; position: relative; top: 1px; font-weight: bold; }
+  .win .tb::before { content: ""; position: absolute; left: 8px; top: 4px; width: 11px; height: 11px; background: #fff; border: 1px solid #000; }
+  .win .info { display: flex; justify-content: space-between; padding: 2px 8px; border-bottom: 1px solid #000; font-size: 11px; }
+
+  /* Finder list window (left, clipped by screen edge like the original) */
+  #list { top: 70px; left: -6px; width: 300px; height: 520px; overflow: hidden; }
+  #list ul { list-style: none; margin: 0; padding: 4px 0 0 0; }
+  #list li { display: flex; align-items: center; height: 15.5px; padding-left: 6px; white-space: nowrap; }
+  #list .hdr { padding: 2px 10px; border-bottom: 1px solid #000; font-size: 11px; }
+  .tri { width: 0; height: 0; border-left: 6px solid #000; border-top: 4px solid transparent; border-bottom: 4px solid transparent; margin-right: 6px; }
+  .tri.none { border-left-color: transparent; }
+  .ic { width: 13px; height: 10px; margin-right: 6px; border: 1px solid #000; background: #fff; display: inline-block; }
+  .ic.fold { height: 9px; border-top-width: 2px; border-radius: 1px 4px 0 0; }
+  .ic.doc  { width: 9px; height: 12px; margin: 0 8px 0 2px; }
+  .ic.app  { border-radius: 6px; width: 11px; height: 11px; margin-left: 1px; }
+
+  /* Desktop icons (top right) */
+  .dicon { position: absolute; right: 22px; text-align: center; width: 90px; font-size: 11px; }
+  .dicon i { display: block; margin: 0 auto 3px; border: 1px solid #000; background: #fff; box-shadow: 1px 1px 0 #000; }
+  .dicon .hd { width: 34px; height: 12px; background: #888; }
+  .dicon .fl { width: 24px; height: 28px; }
+  .dicon span { background: #fff; padding: 0 2px; }
+
+  /* Nedry window */
+  #nedry-win { top: 66px; left: 330px; width: 462px; }
+  .nedry { position: relative; width: 440px; height: 540px; margin: 10px auto; }
+  .nedry img { position: absolute; display: block; image-rendering: auto; }
+  .nedry .nedry-body { top: 0; left: 0; }
+  .nedry .nedry-head { top: 35px; left: 140px; }
+  .nedry .nedry-hand {
+    top: 155px; left: 265px; transform-origin: 50% 100%;
+    animation: handFrames linear .7s infinite;
+  }
+  @keyframes handFrames {
+    0%   { transform: rotate(-10deg); }
+    50%  { transform: rotate(14deg); }
+    100% { transform: rotate(-10deg); }
+  }
+
+  /* Console window */
+  #term-win { top: 330px; left: 840px; width: 380px; }
+  #term {
+    margin: 0; padding: 8px; height: 190px; overflow: hidden;
+    font: 12px/1.35 Monaco, "Courier New", monospace; white-space: pre-wrap; background: #fff;
+  }
+
+  #unmuteButton {
+    position: fixed; bottom: 14px; right: 14px; z-index: 60;
+    font: bold 12px Chicago, Charcoal, Geneva, Helvetica, Arial, sans-serif;
+    background: #fff; color: #000; border: 2px solid #000; border-radius: 6px;
+    padding: 4px 14px; box-shadow: 2px 2px 0 #000; cursor: pointer;
+  }
+  #unmuteButton:active { background: #000; color: #fff; }
+  #unmuteButton[hidden] { display: none; }
+
+  /* Smaller screens: shrink the whole desk, drop the side window */
+  @media (max-height: 700px) { #nedry-win, #term-win { zoom: .75; } #list { height: 400px; } }
+  @media (max-width: 1250px) { #term-win { left: auto; right: 12px; top: auto; bottom: 14px; } }
+  @media (max-width: 860px)  { #list, .dicon { display: none; } #nedry-win { left: 50%; margin-left: -231px; zoom: .8; } #term-win { display: none; } }
+</style>
+</head>
+<body>
+
+  <div id="menubar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c1-2 3-3 4-3 0 2-1 3-2 4zM8 8c2-1 3 0 4 0s2-1 4 0c-3 2-2 7 1 8-1 3-3 6-5 6s-2-1-3-1-2 1-3 1c-2 0-4-4-4-7 0-3 2-6 6-7z"/></svg>
+    <span>File</span><span>Edit</span><span>Special</span>
+    <div class="r"><b></b></div>
+  </div>
+
+  <div class="fake">
+    <div class="dicon" style="top:34px"><i class="hd"></i><span>Macintosh HD</span></div>
+    <div class="dicon" style="top:90px"><i class="fl"></i><span>liveDesktopChip</span></div>
+
+    <div class="win" id="list">
+      <div class="tb"><span>Macintosh HD</span></div>
+      <div class="hdr">42 items</div>
+      <div class="hdr">Name</div>
+      <ul>
+<li><i class="tri"></i><i class="ic fold"></i>Adobe Photoshop 3.0</li>
+<li><i class="tri"></i><i class="ic fold"></i>Adobe Streamline™ 2.2</li>
+<li><i class="tri"></i><i class="ic fold"></i>Applications</li>
+<li><i class="tri"></i><i class="ic fold"></i>Calendar Creator 1.01</li>
+<li><i class="tri"></i><i class="ic fold"></i>Clarks Works</li>
+<li><i class="tri"></i><i class="ic fold"></i>COLORSQUEEZE™</li>
+<li><i class="tri"></i><i class="ic fold"></i>ColorSync™ 1.0.3</li>
+<li><i class="tri none"></i><i class="ic app"></i>Epson Namer</li>
+<li><i class="tri"></i><i class="ic fold"></i>HyperCard 2.1 Player</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Labels-Laserwriter</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Mail Is Information</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Multi-Driver</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Neuman</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Note Pad File</li>
+<li><i class="tri"></i><i class="ic fold"></i>Other</li>
+<li><i class="tri none"></i><i class="ic doc"></i>Picture 1</li>
+<li><i class="tri none"></i><i class="ic doc"></i>THE KING</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 0</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 1</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 2</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 3</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 4</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 5</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 6</li>
+<li><i class="tri none"></i><i class="ic doc"></i>zebraGirl 7</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="win" id="nedry-win">
+    <div class="tb"><span>THE KING</span></div>
+    <div class="info"><span>1 item</span><span>42.0 MB in disk</span><span>777.0 available</span></div>
+    <div class="nedry">
+      <img class="nedry-body" src="resources/body.png" alt="">
+      <img class="nedry-head" src="resources/head.png" alt="">
+      <img class="nedry-hand" src="resources/hand.png" alt="">
+    </div>
+  </div>
+
+  <div class="win" id="term-win">
+    <div class="tb"><span>access</span></div>
+    <pre id="term"></pre>
+  </div>
+
+  <input id="unmuteButton" type="button" value="🔈 Unmute">
+  <audio id="player" src="resources/ahahah.mp3" preload="auto" loop></audio>
+
+<script>
+  const term = document.getElementById("term");
+  const lines = [
+    "access: PERMISSION DENIED.",
+    "access security",
+    "access main security grid",
+    "access: PERMISSION DENIED....and...",
+    "YOU DIDN'T SAY THE MAGIC WORD!"
+  ];
+  let i = 0;
+  setInterval(() => {
+    term.textContent += "> " + lines[Math.min(i, lines.length - 1)] + "\n";
+    term.scrollTop = term.scrollHeight;
+    i++;
+  }, 700);
+
+  /* Sound: browsers block audible autoplay until the user interacts.
+     Try right away; if blocked, start on the first click/key/tap anywhere.
+     The Unmute button shows whenever the audio isn't playing. */
+  const player = document.getElementById("player");
+  const btn = document.getElementById("unmuteButton");
+  const GESTURES = ["pointerdown", "mousedown", "click", "keydown", "touchstart", "touchend"];
+  function disarm() { GESTURES.forEach(g => window.removeEventListener(g, onGesture, true)); }
+  function onGesture() { player.play().then(disarm).catch(() => {}); }
+
+  player.addEventListener("play",  () => { btn.hidden = true; });
+  player.addEventListener("pause", () => { btn.hidden = false; });
+  btn.addEventListener("click", () => player.play().catch(() => {}));
+
+  GESTURES.forEach(g => window.addEventListener(g, onGesture, true));
+  player.play().then(disarm).catch(() => {});
+</script>
+</body>
+</html>
