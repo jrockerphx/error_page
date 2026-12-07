@@ -217,7 +217,7 @@
 
   /* Where the video starts, as fractions of the viewport (the green circle). */
   const START = { cx: 0.23, cy: 0.76, w: 0.38, h: 0.44 };
-  const GROW_MS = 1500;
+  const GROW_MS = 300;
 
   const player = document.getElementById("player");
   const goBtn  = document.getElementById("goBtn");
@@ -269,7 +269,7 @@
         { left: (START.cx - START.w / 2) * vw + "px", top: (START.cy - START.h / 2) * vh + "px",
           width: START.w * vw + "px", height: START.h * vh + "px", borderRadius: "50%" },
         { left: "0px", top: "0px", width: vw + "px", height: vh + "px", borderRadius: "0%" }
-      ], { duration: GROW_MS, easing: "cubic-bezier(.4,.15,.4,1)" });
+      ], { duration: GROW_MS, easing: "cubic-bezier(.2,.6,.3,1)" });
 
       flash.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.15 }, { opacity: 0 }], { duration: 350 });
       document.body.animate([
