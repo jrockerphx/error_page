@@ -112,11 +112,11 @@
   }
   #muteBtn[hidden] { display: none; }
 
-  /* The "explosion" video: starts as an ellipse, grows to full screen (see JS) */
+  /* The "explosion" video: pops up full screen the instant it plays */
   #boom { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #000; }
   #boom[hidden] { display: none; }
   #boom video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  #flash { position: fixed; inset: 0; z-index: 1001; background: #fff; opacity: 0; pointer-events: none; }
+  #flash { position: fixed; inset: 0; z-index: 1001; background: #ff1a1a; opacity: 0; pointer-events: none; }
 
   /* Smaller screens: shrink the whole desk, drop the side window */
   @media (max-height: 700px) { #nedry-win, #term-win { zoom: .75; } #list { height: 400px; } }
@@ -208,16 +208,13 @@
   }, 700);
 
   /* ---------- The sequence ----------
-     page loads (audio muted) -> button click -> video "explodes" out of the
-     bottom-left, grows to full screen in 1.5s, plays with sound -> vanishes
+     page loads (audio muted) -> button click -> video pops full screen with a
+     0.1s red burst and plays with sound -> vanishes
      when the clip ends -> page audio unmutes ("ah ah ah...") -> Mute button appears. */
 
+  const BURST_MS = 100;   /* red flash as the video pops on screen */
   const BUTTON_LABEL = "Click for access ▶";
   /* other ideas: "Access main security grid ▶" · "Try again ▶" · "Say the magic word ▶" */
-
-  /* Where the video starts, as fractions of the viewport (the green circle). */
-  const START = { cx: 0.23, cy: 0.76, w: 0.38, h: 0.44 };
-  const GROW_MS = 300;
 
   const player = document.getElementById("player");
   const goBtn  = document.getElementById("goBtn");
@@ -264,19 +261,12 @@
     if (p && p.catch) p.catch(finish);   /* clip missing or blocked: skip straight to the audio */
 
     if (!reduced) {
-      const vw = window.innerWidth, vh = window.innerHeight;
-      boom.animate([
-        { left: (START.cx - START.w / 2) * vw + "px", top: (START.cy - START.h / 2) * vh + "px",
-          width: START.w * vw + "px", height: START.h * vh + "px", borderRadius: "50%" },
-        { left: "0px", top: "0px", width: vw + "px", height: vh + "px", borderRadius: "0%" }
-      ], { duration: GROW_MS, easing: "cubic-bezier(.2,.6,.3,1)" });
-
-      flash.animate([{ opacity: 0 }, { opacity: 0.85, offset: 0.15 }, { opacity: 0 }], { duration: 350 });
+      flash.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.3 }, { opacity: 0 }], { duration: BURST_MS });
       document.body.animate([
         { transform: "translate(0,0)" }, { transform: "translate(-14px,8px)" },
         { transform: "translate(12px,-10px)" }, { transform: "translate(-8px,-6px)" },
         { transform: "translate(6px,4px)" }, { transform: "translate(0,0)" }
-      ], { duration: 600 });
+      ], { duration: 350 });
     }
   });
 
